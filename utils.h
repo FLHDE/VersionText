@@ -83,6 +83,16 @@ Func SetPointer(DWORD location, Func hookFunc)
     return GetFuncDef<Func>(originalPointer);
 }
 
+template <typename Func>
+Func HookCustomVfTable(PDWORD vftable, UINT offset, Func hookFunc)
+{
+    PDWORD location = (PDWORD) (((PBYTE) vftable) + offset);
+    DWORD originalPointer = *location;
+    *(Func*) location = hookFunc;
+
+    return GetFuncDef<Func>(originalPointer);
+}
+
 template <typename Type>
 inline Type& GetValue(DWORD location)
 {

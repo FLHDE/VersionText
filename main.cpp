@@ -1,10 +1,62 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "utils.h"
+#include "fl_func.h"
+
+DWORD versionVftable[45];
+
+struct KeyMapInfo
+{
+    BYTE x00[0x8];
+    DWORD controlCharacterFlags; // 0x8
+    DWORD x0C;
+    WCHAR enteredKey; // 0x10
+
+    inline bool IsCtrlPressed() const
+    {
+        return (controlCharacterFlags & 4) == 4;
+    }
+};
+
+struct VersionTextControl
+{
+    PDWORD vftable; // 0x0
+
+    VersionTextControl* Destruct_Hook(BYTE flag);
+    void OnFrameUpdate_Hook();
+    bool OnClick_Hook(const KeyMapInfo& kmi);
+};
+
+VersionTextControl* (VersionTextControl::*Destruct_Original)(BYTE flag);
+void (VersionTextControl::*OnFrameUpdate_Original)();
+bool (VersionTextControl::*OnClick_Original)(const KeyMapInfo& kmi);
+
+FL_FUNC(PVOID CreateUiControl(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader), 0x59DB20)
+
+VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader)
+{
+    VersionTextControl* result = (VersionTextControl*) CreateUiControl(name, controlType, parent, iniReader);
+
+    if (result)
+    {
+        memcpy(versionVftable, result->vftable, sizeof(versionVftable));
+        result->vftable = versionVftable;
+
+        Destruct_Original = HookCustomVfTable(versionVftable, 0x0, &VersionTextControl::Destruct_Hook);
+        OnFrameUpdate_Original = HookCustomVfTable(versionVftable, 0x34, &VersionTextControl::OnFrameUpdate_Hook);
+        OnClick_Original = HookCustomVfTable(versionVftable, 0x4C, &VersionTextControl::OnClick_Hook);
+    }
+
+    return result;
+}
 
 void Init()
 {
+    #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
+    #define CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR 0x56DD57
 
+    SetRelPointer(CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR + 1, CreateVersionTextControl_Hook);
+    SetRelPointer(CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR + 1, CreateVersionTextControl_Hook);
 }
 
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
@@ -16,4 +68,19 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
     }
 
     return TRUE;
+}
+
+VersionTextControl *VersionTextControl::Destruct_Hook(BYTE flag)
+{
+    return (this->*Destruct_Original)(flag);
+}
+
+void VersionTextControl::OnFrameUpdate_Hook()
+{
+    (this->*OnFrameUpdate_Original)();
+}
+
+bool VersionTextControl::OnClick_Hook(const KeyMapInfo &kmi)
+{
+    return (this->*OnClick_Original)(kmi);
 }
