@@ -20,7 +20,13 @@ struct KeyMapInfo
 
 struct VersionTextControl
 {
-    PDWORD vftable; // 0x0
+    PDWORD vftable;     // 0x0
+    BYTE x04[0x344];    // 0x4
+    DWORD color;        // 0x348 (RGBA)
+    BYTE x34C[0x10];    // 0x34C
+    bool clickable;     // 0x35C
+    BYTE x35D[0x23];    // 0x35d
+    bool hoverEffect;   // 0x380
 
     VersionTextControl* Destruct_Hook(BYTE flag);
     void OnFrameUpdate_Hook();
@@ -45,6 +51,9 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
         Destruct_Original = HookCustomVfTable(versionVftable, 0x0, &VersionTextControl::Destruct_Hook);
         OnFrameUpdate_Original = HookCustomVfTable(versionVftable, 0x34, &VersionTextControl::OnFrameUpdate_Hook);
         OnClick_Original = HookCustomVfTable(versionVftable, 0x4C, &VersionTextControl::OnClick_Hook);
+
+        result->clickable = true; // allow the OnClick (0x4C) function to be called
+        result->hoverEffect = false; // disable the yellow pulse effect when hovering the mouse over the text
     }
 
     return result;
