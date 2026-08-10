@@ -27,6 +27,7 @@ struct VersionTextControl
     bool clickable;     // 0x35C
     BYTE x35D[0x23];    // 0x35d
     bool hoverEffect;   // 0x380
+    // 0x32c and 0x330 are clickable area width and height
 
     VersionTextControl* Destruct_Hook(BYTE flag);
     void OnFrameUpdate_Hook();
@@ -53,7 +54,7 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
         OnClick_Original = HookCustomVfTable(versionVftable, 0x4C, &VersionTextControl::OnClick_Hook);
 
         result->clickable = true; // allow the OnClick (0x4C) function to be called
-        result->hoverEffect = false; // disable the yellow pulse effect when hovering the mouse over the text
+        result->hoverEffect = true; // disable the yellow pulse effect when hovering the mouse over the text
     }
 
     return result;
@@ -66,6 +67,22 @@ void Init()
 
     SetRelPointer(CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR + 1, CreateVersionTextControl_Hook);
     SetRelPointer(CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR + 1, CreateVersionTextControl_Hook);
+
+    // There is a bug in the Main Menu where the clickable height of the buttons scale with the resolution.
+    // As a result, on high resolutions the clickable height becomes so large that it overlaps the clickable area of the buttons below.
+    // The version text actually suffers from the same issue, but since it's normally not clickable, it's not a problem.
+    // There exists a Freelancer.exe patch that fixes the clickable area and it works for the main menu version text as well.
+    // The HD Edition has it applied. However, the fix doesn't work for the version text in the server list menu.
+    // Just in case other mods don't have these patches applied, we apply both here dynamically.
+    #define MAIN_VER_TEXT_SCALING_VALUE_LD_ADDR 0x5745D9
+    #define MAIN_VER_TEXT_SCALING_VALUE_ST_ADDR 0x5745E6
+    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4);
+    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4);
+
+    #define SRV_VER_TEXT_SCALING_VALUE_LD_ADDR 0x56DD8D
+    #define SRV_VER_TEXT_SCALING_VALUE_ST_ADDR 0x56DD97
+    PatchMem(SRV_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4);
+    PatchMem(SRV_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4);
 }
 
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
