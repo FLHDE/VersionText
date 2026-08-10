@@ -11,11 +11,24 @@ struct KeyMapInfo
     DWORD controlCharacterFlags; // 0x8
     DWORD x0C;
     WCHAR enteredKey; // 0x10
+};
 
-    inline bool IsCtrlPressed() const
-    {
-        return (controlCharacterFlags & 4) == 4;
-    }
+#define FL_KEY_MAP_INFO ((KeyMapInfo*) 0x67C278)
+
+static bool IsShiftPressed()
+{
+    return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 0)) == (1 << 0);
+}
+
+static bool IsCtrlPressed()
+{
+    return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 2)) == (1 << 2);
+}
+
+struct ClickEventInfo
+{
+    DWORD clickType; // -1 = left mouse button, -2 = right mouse button
+    DWORD eventType; // 1 = click, 2 = release
 };
 
 struct VersionTextControl
@@ -31,12 +44,12 @@ struct VersionTextControl
 
     VersionTextControl* Destruct_Hook(BYTE flag);
     void OnFrameUpdate_Hook();
-    bool OnClick_Hook(const KeyMapInfo& kmi);
+    bool OnClick_Hook(const ClickEventInfo& cei);
 };
 
 VersionTextControl* (VersionTextControl::*Destruct_Original)(BYTE flag);
 void (VersionTextControl::*OnFrameUpdate_Original)();
-bool (VersionTextControl::*OnClick_Original)(const KeyMapInfo& kmi);
+bool (VersionTextControl::*OnClick_Original)(const ClickEventInfo& cei);
 
 FL_FUNC(PVOID CreateUiControl(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader), 0x59DB20)
 
@@ -54,7 +67,7 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
         OnClick_Original = HookCustomVfTable(versionVftable, 0x4C, &VersionTextControl::OnClick_Hook);
 
         result->clickable = true; // allow the OnClick (0x4C) function to be called
-        result->hoverEffect = true; // disable the yellow pulse effect when hovering the mouse over the text
+        result->hoverEffect = false; // disable the yellow pulse effect when hovering the mouse over the text
     }
 
     return result;
@@ -106,7 +119,19 @@ void VersionTextControl::OnFrameUpdate_Hook()
     (this->*OnFrameUpdate_Original)();
 }
 
-bool VersionTextControl::OnClick_Hook(const KeyMapInfo &kmi)
+bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
 {
-    return (this->*OnClick_Original)(kmi);
+    if (cei.eventType == 2) // click?
+    {
+        if (IsShiftPressed())
+        {
+            color = 0xFFFFFFFF;
+        }
+        else if (IsCtrlPressed())
+        {
+            color = 0x55FF55FF;
+        }
+    }
+
+    return (this->*OnClick_Original)(cei);
 }
