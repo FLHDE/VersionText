@@ -3,6 +3,15 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+// A configured sound effect. utfSoundId is 0 for standalone sounds; otherwise
+// id is the UTF nickname id and utfSoundId the nickname id of the sound within
+// that UTF.
+struct SoundEntry
+{
+    UINT id;
+    UINT utfSoundId;
+};
+
 // Parses the ini file that configures the sound effects.
 void ParseSounds(LPCSTR iniPath);
 

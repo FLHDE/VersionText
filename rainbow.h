@@ -3,8 +3,17 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+// State of the rainbow effect. Only one version text control exists at a time,
+// so a single global instance suffices.
+struct RainbowState
+{
+    bool active;
+    float hue; // 0.0 - 1.0, wraps around
+    DWORD originalColor;
+};
+
 // Parses the ini file that configures the colors cycled through by the rainbow effect.
-void InitRainbow(LPCSTR iniPath);
+void ParseRainbowColors(LPCSTR iniPath);
 
 // Advances the cycle using the game's delta time. Returns true when the effect is
 // active and the color should be applied, storing it in color.

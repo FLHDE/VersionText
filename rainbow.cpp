@@ -8,15 +8,6 @@
 DWORD rainbowColors[MAX_RAINBOW_COLORS];
 int rainbowColorCount = 0;
 
-// Only one version text control exists at a time (either the main menu's or the
-// server list menu's), so a single global state suffices.
-struct RainbowState
-{
-    bool active;
-    float hue; // 0.0 - 1.0, wraps around
-    DWORD originalColor;
-};
-
 RainbowState rainbowState;
 
 static DWORD HsvToRgba(float hue, float saturation, float value)
@@ -65,7 +56,7 @@ static DWORD ColorFromHue(float hue)
     return 0xFF000000 | r | (g << 8) | (b << 16);
 }
 
-static void ParseRainbowColors(LPCSTR iniPath)
+void ParseRainbowColors(LPCSTR iniPath)
 {
     INI_Reader ini;
 
@@ -94,11 +85,6 @@ static void ParseRainbowColors(LPCSTR iniPath)
     }
 
     ini.close();
-}
-
-void InitRainbow(LPCSTR iniPath)
-{
-    ParseRainbowColors(iniPath);
 }
 
 bool UpdateRainbow(DWORD& color)

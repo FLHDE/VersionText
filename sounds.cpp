@@ -6,13 +6,6 @@
 
 #define MAX_SOUNDS 32
 
-struct SoundEntry
-{
-    bool utfSound;
-    UINT id;          // standalone sound nickname id, or the UTF nickname id
-    UINT utfSoundId;  // sound nickname id within the UTF, only when utfSound
-};
-
 SoundEntry sounds[MAX_SOUNDS];
 int soundCount = 0;
 int nextSoundIndex = 0;
@@ -44,15 +37,14 @@ void ParseSounds(LPCSTR iniPath)
 
             if (ini.is_value("sound"))
             {
-                sounds[soundCount].utfSound = false;
                 sounds[soundCount].id = CreateID(ini.get_value_string());
+                sounds[soundCount].utfSoundId = 0;
                 ++soundCount;
             }
             else if (ini.is_value("utf_sound"))
             {
                 // A utf_sound value consists of the UTF nickname followed by the
                 // nickname of the sound within that UTF.
-                sounds[soundCount].utfSound = true;
                 sounds[soundCount].id = CreateID(ini.get_value_string(0));
                 sounds[soundCount].utfSoundId = CreateID(ini.get_value_string(1));
                 ++soundCount;
@@ -72,7 +64,7 @@ void PlaySoundEffect()
 
     LPVOID sound = 0;
 
-    if (sounds[index].utfSound)
+    if (sounds[index].utfSoundId)
     {
         VoiceUtf* utf = GetVoiceUtf(sounds[index].id);
         if (utf)

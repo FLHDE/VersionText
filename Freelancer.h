@@ -20,5 +20,5 @@ struct VoiceUtf
 };
 
 LPVOID CreateSound(const UINT& id);
-bool PlaySound(LPVOID sound, int unk1, int unk2);
+bool PlaySound(LPVOID sound, PBYTE flags, LPVOID soundSrc);
 VoiceUtf* GetVoiceUtf(UINT id);

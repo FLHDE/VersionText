@@ -34,7 +34,7 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
 
 void Init()
 {
-    InitRainbow("VersionText.ini");
+    ParseRainbowColors("VersionText.ini");
     ParseSounds("VersionText.ini");
 
     #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
