@@ -5,6 +5,8 @@
 
 #define IMPORT __declspec(dllimport)
 
+IMPORT UINT CreateID(LPCSTR str);
+
 // Imported from Freelancer's Common.dll. Mirrors the INI_Reader class as
 // declared in the FLSharp project (include/Common.h).
 class INI_Reader

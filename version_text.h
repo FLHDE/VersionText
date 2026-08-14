@@ -18,6 +18,11 @@ static bool IsShiftPressed()
     return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 0)) == (1 << 0);
 }
 
+static bool IsCtrlPressed()
+{
+    return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 2)) == (1 << 2);
+}
+
 struct ClickEventInfo
 {
     DWORD clickType; // -1 = left mouse button, -2 = right mouse button, -3 = scroll wheel click, -4 = m4, -5 = m5

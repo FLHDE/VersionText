@@ -4,6 +4,7 @@
 #include "version_text.h"
 #include "Freelancer.h"
 #include "rainbow.h"
+#include "sounds.h"
 
 DWORD versionVftable[45];
 
@@ -34,6 +35,7 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
 void Init()
 {
     InitRainbow("VersionText.ini");
+    InitSounds("VersionText.ini");
 
     #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
     #define CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR 0x56DD57
@@ -87,13 +89,17 @@ void VersionTextControl::OnFrameUpdate_Hook()
 
 bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
 {
-    if (cei.eventType == 2) // click?
+    if (cei.clickType == -1 && cei.eventType == 2) // left mouse click?
     {
         if (IsShiftPressed())
         {
             DWORD rainbowColor;
             ToggleRainbow(color, rainbowColor);
             color = rainbowColor;
+        }
+        else if (IsCtrlPressed())
+        {
+            PlayRandomSound();
         }
     }
 

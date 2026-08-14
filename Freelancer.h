@@ -8,3 +8,17 @@
 
 PVOID CreateUiControl(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader);
 double GetDeltaTime();
+
+struct VoiceUtf
+{
+    virtual void func_00();
+    virtual void func_04();
+    virtual void func_08();
+    virtual void func_0C();
+    virtual void func_10();
+    virtual LPVOID CreateSound(UINT id);
+};
+
+LPVOID CreateSound(const UINT& id);
+bool PlaySound(LPVOID sound, int unk1, int unk2);
+VoiceUtf* GetVoiceUtf(UINT id);
