@@ -71,7 +71,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
 
 VersionTextControl *VersionTextControl::Destruct_Hook(BYTE flag)
 {
-    ClearRainbow(this);
+    ClearRainbow();
 
     return (this->*Destruct_Original)(flag);
 }
@@ -81,7 +81,7 @@ void VersionTextControl::OnFrameUpdate_Hook()
     (this->*OnFrameUpdate_Original)();
 
     DWORD rainbowColor;
-    if (UpdateRainbow(this, rainbowColor))
+    if (UpdateRainbow(rainbowColor))
         color = rainbowColor;
 }
 
@@ -92,8 +92,8 @@ bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
         if (IsShiftPressed())
         {
             DWORD rainbowColor;
-            if (ToggleRainbow(this, color, rainbowColor))
-                color = rainbowColor;
+            ToggleRainbow(color, rainbowColor);
+            color = rainbowColor;
         }
     }
 

@@ -20,8 +20,8 @@ static bool IsShiftPressed()
 
 struct ClickEventInfo
 {
-    DWORD clickType; // -1 = left mouse button, -2 = right mouse button
-    DWORD eventType; // 1 = click, 2 = release
+    DWORD clickType; // -1 = left mouse button, -2 = right mouse button, -3 = scroll wheel click, -4 = m4, -5 = m5
+    DWORD eventType; // 1 = click, 2 = release, 3 = double click
 };
 
 struct VersionTextControl

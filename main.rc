@@ -10,7 +10,7 @@ FILETYPE        VFT_DLL
     {
         BLOCK "040904B0"
         {
-            VALUE "FileDescription",  "Plugin"
+            VALUE "FileDescription",  "VersionText"
             VALUE "FileVersion",      "1.0"
             VALUE "ProductName",      "Freelancer"
             VALUE "ProductVersion",   "1, 0, 0, 0"

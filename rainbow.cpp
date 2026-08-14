@@ -8,50 +8,16 @@
 DWORD rainbowColors[MAX_RAINBOW_COLORS];
 int rainbowColorCount = 0;
 
-// The game's control objects cannot be extended, so per-instance state is kept
-// in a sidecar pool keyed by the control pointer. There are two known controls
-// (main menu and server list version text), hence two slots.
+// Only one version text control exists at a time (either the main menu's or the
+// server list menu's), so a single global state suffices.
 struct RainbowState
 {
-    const VersionTextControl* control;
     bool active;
     float hue; // 0.0 - 1.0, wraps around
     DWORD originalColor;
 };
 
-RainbowState rainbowStates[2];
-
-static RainbowState* FindRainbowState(const VersionTextControl* control)
-{
-    int i;
-    for (i = 0; i < 2; ++i)
-    {
-        if (rainbowStates[i].control == control)
-            return &rainbowStates[i];
-    }
-
-    return 0;
-}
-
-static RainbowState* FindOrCreateRainbowState(const VersionTextControl* control)
-{
-    int i;
-    RainbowState* state = FindRainbowState(control);
-
-    if (state)
-        return state;
-
-    for (i = 0; i < 2; ++i)
-    {
-        if (!rainbowStates[i].control)
-        {
-            rainbowStates[i].control = control;
-            return &rainbowStates[i];
-        }
-    }
-
-    return 0;
-}
+RainbowState rainbowState;
 
 static DWORD HsvToRgba(float hue, float saturation, float value)
 {
@@ -135,54 +101,40 @@ void InitRainbow(LPCSTR iniPath)
     ParseRainbowColors(iniPath);
 }
 
-bool UpdateRainbow(const VersionTextControl* control, DWORD& color)
+bool UpdateRainbow(DWORD& color)
 {
-    RainbowState* state = FindRainbowState(control);
-
-    if (!state || !state->active)
+    if (!rainbowState.active)
         return false;
 
-    state->hue += (float) (GetDeltaTime() / RAINBOW_CYCLE_SECONDS);
+    rainbowState.hue += (float) (GetDeltaTime() / RAINBOW_CYCLE_SECONDS);
 
-    while (state->hue >= 1.0f)
-        state->hue -= 1.0f;
+    while (rainbowState.hue >= 1.0f)
+        rainbowState.hue -= 1.0f;
 
-    color = ColorFromHue(state->hue);
+    color = ColorFromHue(rainbowState.hue);
     return true;
 }
 
-bool ToggleRainbow(const VersionTextControl* control, DWORD currentColor, DWORD& color)
+void ToggleRainbow(DWORD currentColor, DWORD& color)
 {
-    RainbowState* state = FindOrCreateRainbowState(control);
-
-    if (!state)
-        return false;
-
-    if (state->active)
+    if (rainbowState.active)
     {
         // Deactivate the rainbow effect and restore the original color.
-        state->active = false;
-        color = state->originalColor;
+        rainbowState.active = false;
+        color = rainbowState.originalColor;
     }
     else
     {
         // Activate the rainbow effect, starting at the first configured color.
-        state->originalColor = currentColor;
-        state->hue = 0.0f;
-        state->active = true;
-        color = ColorFromHue(state->hue);
+        rainbowState.originalColor = currentColor;
+        rainbowState.hue = 0.0f;
+        rainbowState.active = true;
+        color = ColorFromHue(rainbowState.hue);
     }
-
-    return true;
 }
 
-void ClearRainbow(const VersionTextControl* control)
+void ClearRainbow()
 {
-    RainbowState* state = FindRainbowState(control);
-
-    if (state)
-    {
-        state->control = 0;
-        state->active = false;
-    }
+    rainbowState.active = false;
+    rainbowState.hue = 0.0f;
 }
