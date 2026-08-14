@@ -26,7 +26,7 @@ static bool IsCtrlPressed()
 struct ClickEventInfo
 {
     DWORD clickType; // -1 = left mouse button, -2 = right mouse button, -3 = scroll wheel click, -4 = m4, -5 = m5
-    DWORD eventType; // 1 = click, 2 = release, 3 = double click
+    DWORD eventType; // 1 = release, 2 = click, 3 = double click
 };
 
 struct VersionTextControl

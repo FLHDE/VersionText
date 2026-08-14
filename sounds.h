@@ -4,7 +4,8 @@
 #include <windows.h>
 
 // Parses the ini file that configures the sound effects.
-void InitSounds(LPCSTR iniPath);
+void ParseSounds(LPCSTR iniPath);
 
-// Plays a random sound out of all configured sound effects.
-void PlayRandomSound();
+// Plays the next sound effect. Sounds are picked randomly, or sequentially in
+// file order when the "random_sounds" option is disabled.
+void PlaySoundEffect();

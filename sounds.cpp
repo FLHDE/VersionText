@@ -6,14 +6,19 @@
 
 #define MAX_SOUNDS 32
 
-// Standalone sound nickname ids and UTF sound nickname id pairs.
-UINT soundIds[MAX_SOUNDS];
-UINT utfIds[MAX_SOUNDS];
-UINT utfSoundIds[MAX_SOUNDS];
-int soundCount = 0;
-int utfSoundCount = 0;
+struct SoundEntry
+{
+    bool utfSound;
+    UINT id;          // standalone sound nickname id, or the UTF nickname id
+    UINT utfSoundId;  // sound nickname id within the UTF, only when utfSound
+};
 
-static void ParseSounds(LPCSTR iniPath)
+SoundEntry sounds[MAX_SOUNDS];
+int soundCount = 0;
+int nextSoundIndex = 0;
+bool randomSounds = true;
+
+void ParseSounds(LPCSTR iniPath)
 {
     INI_Reader ini;
 
@@ -22,24 +27,35 @@ static void ParseSounds(LPCSTR iniPath)
 
     while (ini.read_header())
     {
+        bool optionsHeader = ini.is_header("Options");
         bool soundsHeader = ini.is_header("Sounds");
 
         while (ini.read_value())
         {
-            if (!soundsHeader)
+            if (optionsHeader)
+            {
+                if (ini.is_value("random_sounds"))
+                    randomSounds = ini.get_value_bool();
+                continue;
+            }
+
+            if (!soundsHeader || soundCount >= MAX_SOUNDS)
                 continue;
 
-            if (ini.is_value("sound") && soundCount < MAX_SOUNDS)
+            if (ini.is_value("sound"))
             {
-                soundIds[soundCount++] = CreateID(ini.get_value_string(0));
+                sounds[soundCount].utfSound = false;
+                sounds[soundCount].id = CreateID(ini.get_value_string());
+                ++soundCount;
             }
-            else if (ini.is_value("utf_sound") && utfSoundCount < MAX_SOUNDS)
+            else if (ini.is_value("utf_sound"))
             {
                 // A utf_sound value consists of the UTF nickname followed by the
                 // nickname of the sound within that UTF.
-                utfIds[utfSoundCount] = CreateID(ini.get_value_string(0));
-                utfSoundIds[utfSoundCount] = CreateID(ini.get_value_string(1));
-                ++utfSoundCount;
+                sounds[soundCount].utfSound = true;
+                sounds[soundCount].id = CreateID(ini.get_value_string(0));
+                sounds[soundCount].utfSoundId = CreateID(ini.get_value_string(1));
+                ++soundCount;
             }
         }
     }
@@ -47,34 +63,28 @@ static void ParseSounds(LPCSTR iniPath)
     ini.close();
 }
 
-void InitSounds(LPCSTR iniPath)
+void PlaySoundEffect()
 {
-    ParseSounds(iniPath);
-}
-
-void PlayRandomSound()
-{
-    int total = soundCount + utfSoundCount;
-
-    if (total == 0)
+    if (soundCount == 0)
         return;
 
-    int index = rand() % total;
+    int index = randomSounds ? (rand() % soundCount) : nextSoundIndex;
 
     LPVOID sound = 0;
 
-    if (index < soundCount)
+    if (sounds[index].utfSound)
     {
-        sound = CreateSound(soundIds[index]);
+        VoiceUtf* utf = GetVoiceUtf(sounds[index].id);
+        if (utf)
+            sound = utf->CreateSound(sounds[index].utfSoundId);
     }
     else
     {
-        int utfIndex = index - soundCount;
-
-        VoiceUtf* utf = GetVoiceUtf(utfIds[utfIndex]);
-        if (utf)
-            sound = utf->CreateSound(utfSoundIds[utfIndex]);
+        sound = CreateSound(sounds[index].id);
     }
+
+    if (!randomSounds)
+        nextSoundIndex = (nextSoundIndex + 1) % soundCount;
 
     if (sound)
         PlaySound(sound, 0, 0);
