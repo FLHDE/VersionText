@@ -50,7 +50,6 @@ static void ParseSounds(LPCSTR iniPath)
 void InitSounds(LPCSTR iniPath)
 {
     ParseSounds(iniPath);
-    srand(GetTickCount());
 }
 
 void PlayRandomSound()

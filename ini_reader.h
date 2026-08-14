@@ -8,26 +8,22 @@
 IMPORT UINT CreateID(LPCSTR str);
 
 // Imported from Freelancer's Common.dll. Mirrors the INI_Reader class as
-// declared in the FLSharp project (include/Common.h).
-class INI_Reader
+// declared in the FLSharp project (include/Common.h), trimmed to the members
+// this plugin uses.
+class IMPORT INI_Reader
 {
 public:
-    IMPORT INI_Reader();
-    IMPORT ~INI_Reader();
+    INI_Reader();
+    ~INI_Reader();
 
-    IMPORT bool open(LPCSTR path, bool throwExceptionOnFail = false);
-    IMPORT bool read_header();
-    IMPORT bool is_header(LPCSTR name);
-    IMPORT LPCSTR get_header_ptr();
-    IMPORT bool read_value();
-    IMPORT bool is_value(LPCSTR name);
-    IMPORT LPCSTR get_value_string(UINT index = 0);
-    IMPORT bool get_value_bool(UINT index = 0);
-    IMPORT float get_value_float(UINT index = 0);
-    IMPORT int get_value_int(UINT index = 0);
-    IMPORT LPCSTR get_name_ptr();
-    IMPORT LPCSTR get_file_name() const;
-    IMPORT void close();
+    bool open(LPCSTR path, bool throwExceptionOnFail = false);
+    bool read_header();
+    bool is_header(LPCSTR name);
+    bool read_value();
+    bool is_value(LPCSTR name);
+    LPCSTR get_value_string(UINT index = 0);
+    int get_value_int(UINT index = 0);
+    void close();
 
 private:
     BYTE data[0x1565];
