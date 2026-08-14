@@ -1,2 +1,5 @@
-# VC6-FL-Plugin
-VC6 skeleton code to create plugins for the game Freelancer (2003).
+# VersionText
+
+Enhances the version text shown in the main menu and the server list menu.
+
+Hold Shift and left-click the version text to activate a hidden easter egg. Go on, try it.

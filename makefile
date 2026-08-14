@@ -1,12 +1,14 @@
 # VC6 makefile
 
 PLUGIN_NAME = VersionText
+COMMON_LIB = Common.lib
 
 CPP_FLAGS = /c /O2 /nologo /W3 /WX /LD /MD
 LD_FLAGS = /DLL /FILEALIGN:512 /NOLOGO
+LIB_FLAGS = /NOLOGO /MACHINE:IX86
 
-$(PLUGIN_NAME).dll: main.obj utils.obj main.res
-    link main.obj utils.obj main.res $(LD_FLAGS) /OUT:$(PLUGIN_NAME).dll
+$(PLUGIN_NAME).dll: main.obj utils.obj rainbow.obj Freelancer.obj main.res $(COMMON_LIB)
+    link main.obj utils.obj rainbow.obj Freelancer.obj $(COMMON_LIB) main.res $(LD_FLAGS) /OUT:$(PLUGIN_NAME).dll
 
 .cpp.obj::
     cl $(CPP_FLAGS) $<
@@ -14,5 +16,8 @@ $(PLUGIN_NAME).dll: main.obj utils.obj main.res
 main.res: main.rc
     rc /fo main.res main.rc
 
+$(COMMON_LIB): Common.def
+    lib $(LIB_FLAGS) /def:Common.def /name:COMMON /out:$(COMMON_LIB)
+
 clean:
-    del *.dll *.obj *.RES *.lib
+    del *.dll *.obj *.RES *.lib *.exp

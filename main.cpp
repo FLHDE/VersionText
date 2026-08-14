@@ -1,57 +1,15 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "utils.h"
-#include "fl_func.h"
+#include "version_text.h"
+#include "Freelancer.h"
+#include "rainbow.h"
 
 DWORD versionVftable[45];
-
-struct KeyMapInfo
-{
-    BYTE x00[0x8];
-    DWORD controlCharacterFlags; // 0x8
-    DWORD x0C;
-    WCHAR enteredKey; // 0x10
-};
-
-#define FL_KEY_MAP_INFO ((KeyMapInfo*) 0x67C278)
-
-static bool IsShiftPressed()
-{
-    return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 0)) == (1 << 0);
-}
-
-static bool IsCtrlPressed()
-{
-    return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 2)) == (1 << 2);
-}
-
-struct ClickEventInfo
-{
-    DWORD clickType; // -1 = left mouse button, -2 = right mouse button
-    DWORD eventType; // 1 = click, 2 = release
-};
-
-struct VersionTextControl
-{
-    PDWORD vftable;     // 0x0
-    BYTE x04[0x344];    // 0x4
-    DWORD color;        // 0x348 (RGBA)
-    BYTE x34C[0x10];    // 0x34C
-    bool clickable;     // 0x35C
-    BYTE x35D[0x23];    // 0x35d
-    bool hoverEffect;   // 0x380
-    // 0x32c and 0x330 are clickable area width and height
-
-    VersionTextControl* Destruct_Hook(BYTE flag);
-    void OnFrameUpdate_Hook();
-    bool OnClick_Hook(const ClickEventInfo& cei);
-};
 
 VersionTextControl* (VersionTextControl::*Destruct_Original)(BYTE flag);
 void (VersionTextControl::*OnFrameUpdate_Original)();
 bool (VersionTextControl::*OnClick_Original)(const ClickEventInfo& cei);
-
-FL_FUNC(PVOID CreateUiControl(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader), 0x59DB20)
 
 VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader)
 {
@@ -75,6 +33,8 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
 
 void Init()
 {
+    InitRainbow("VersionText.ini");
+
     #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
     #define CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR 0x56DD57
 
@@ -111,12 +71,18 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
 
 VersionTextControl *VersionTextControl::Destruct_Hook(BYTE flag)
 {
+    ClearRainbow(this);
+
     return (this->*Destruct_Original)(flag);
 }
 
 void VersionTextControl::OnFrameUpdate_Hook()
 {
     (this->*OnFrameUpdate_Original)();
+
+    DWORD rainbowColor;
+    if (UpdateRainbow(this, rainbowColor))
+        color = rainbowColor;
 }
 
 bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
@@ -125,11 +91,9 @@ bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
     {
         if (IsShiftPressed())
         {
-            color = 0xFFFFFFFF;
-        }
-        else if (IsCtrlPressed())
-        {
-            color = 0x55FF55FF;
+            DWORD rainbowColor;
+            if (ToggleRainbow(this, color, rainbowColor))
+                color = rainbowColor;
         }
     }
 
