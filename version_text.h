@@ -23,10 +23,26 @@ static bool IsCtrlPressed()
     return (FL_KEY_MAP_INFO->controlCharacterFlags & (1 << 2)) == (1 << 2);
 }
 
+enum ClickType
+{
+    ClickType_LeftMouseButton = -1,
+    ClickType_RightMouseButton = -2,
+    ClickType_MiddleMouseButton = -3, // scroll wheel click
+    ClickType_MouseButton4 = -4,
+    ClickType_MouseButton5 = -5,
+};
+
+enum EventType
+{
+    EventType_Release = 1,
+    EventType_Click = 2,
+    EventType_DoubleClick = 3,
+};
+
 struct ClickEventInfo
 {
-    DWORD clickType; // -1 = left mouse button, -2 = right mouse button, -3 = scroll wheel click, -4 = m4, -5 = m5
-    DWORD eventType; // 1 = release, 2 = click, 3 = double click
+    ClickType clickType;
+    EventType eventType;
 };
 
 struct VersionTextControl

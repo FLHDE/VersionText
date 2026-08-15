@@ -90,7 +90,9 @@ void VersionTextControl::OnFrameUpdate_Hook()
 
 bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
 {
-    if (cei.clickType == -1 && (cei.eventType == 2 || cei.eventType == 3)) // left mouse click?
+    // Check for left mouse click.
+    if (cei.clickType == ClickType_LeftMouseButton &&
+        (cei.eventType == EventType_Click || cei.eventType == EventType_DoubleClick))
     {
         if (IsShiftPressed())
         {
