@@ -11,6 +11,52 @@ int rainbowColorCount = 0;
 
 RainbowState rainbowState;
 
+// The main menu buttons share the version text's color cycle. Their objects are
+// statically allocated by the game, so these pointers stay valid regardless of
+// the menu that is currently shown.
+static MainMenuButton* const mainMenuButtons[] =
+{
+    NEW_GAME_BUTTON,
+    LOAD_GAME_BUTTON,
+    MULTIPLAYER_BUTTON,
+    OPTIONS_BUTTON,
+    EXIT_BUTTON,
+};
+
+#define MAIN_MENU_BUTTON_COUNT (sizeof(mainMenuButtons) / sizeof(mainMenuButtons[0]))
+
+DWORD mainMenuButtonColors[MAIN_MENU_BUTTON_COUNT];
+bool mainMenuButtonColorsCaptured = false;
+
+static void PaintButtons(DWORD color)
+{
+    UINT i;
+    for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
+        mainMenuButtons[i]->textColor = color;
+}
+
+static void CaptureButtonColors()
+{
+    UINT i;
+    for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
+        mainMenuButtonColors[i] = mainMenuButtons[i]->textColor;
+
+    mainMenuButtonColorsCaptured = true;
+}
+
+static void RestoreButtonColors()
+{
+    UINT i;
+
+    if (!mainMenuButtonColorsCaptured)
+        return;
+
+    for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
+        mainMenuButtons[i]->textColor = mainMenuButtonColors[i];
+
+    mainMenuButtonColorsCaptured = false;
+}
+
 static DWORD HsvToRgba(float hue, float saturation, float value)
 {
     float r, g, b;
@@ -101,6 +147,7 @@ bool UpdateRainbow(DWORD& color)
         rainbowState.hue -= 1.0f;
 
     color = ColorFromHue(rainbowState.hue);
+    PaintButtons(color);
     return true;
 }
 
@@ -111,14 +158,17 @@ void ToggleRainbow(DWORD currentColor, DWORD& color)
         // Deactivate the rainbow effect and restore the original color.
         rainbowState.active = false;
         color = rainbowState.originalColor;
+        RestoreButtonColors();
     }
     else
     {
         // Activate the rainbow effect, starting at the first configured color.
+        CaptureButtonColors();
         rainbowState.originalColor = currentColor;
         rainbowState.hue = 0.0f;
         rainbowState.active = true;
         color = ColorFromHue(rainbowState.hue);
+        PaintButtons(color);
     }
 }
 
@@ -126,4 +176,5 @@ void ClearRainbow()
 {
     rainbowState.active = false;
     rainbowState.hue = 0.0f;
+    RestoreButtonColors();
 }

@@ -13,6 +13,13 @@ $(PLUGIN_NAME).dll: main.obj utils.obj rainbow.obj sounds.obj Freelancer.obj mai
 .cpp.obj::
     cl $(CPP_FLAGS) $<
 
+# Header dependencies. Objects are rebuilt when a header they include changes.
+main.obj: utils.h version_text.h fl_func.h Freelancer.h rainbow.h sounds.h
+utils.obj: utils.h
+rainbow.obj: rainbow.h Freelancer.h ini_reader.h
+sounds.obj: sounds.h Freelancer.h ini_reader.h
+Freelancer.obj: Freelancer.h fl_func.h
+
 main.res: main.rc
     rc /fo main.res main.rc
 

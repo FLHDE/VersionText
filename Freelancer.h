@@ -22,3 +22,15 @@ struct VoiceUtf
 LPVOID CreateSound(const UINT& id);
 bool PlaySound(LPVOID sound, PBYTE flags, LPVOID soundSrc);
 VoiceUtf* GetVoiceUtf(UINT id);
+
+struct MainMenuButton
+{
+    BYTE x00[0xCC];
+    DWORD textColor; // 0xCC
+};
+
+#define NEW_GAME_BUTTON ((MainMenuButton*) 0x67B804)
+#define LOAD_GAME_BUTTON ((MainMenuButton*) 0x67B8F4)
+#define MULTIPLAYER_BUTTON ((MainMenuButton*) 0x67B9E4)
+#define OPTIONS_BUTTON ((MainMenuButton*) 0x67BAD4)
+#define EXIT_BUTTON ((MainMenuButton*) 0x67BBC4)
