@@ -2,10 +2,11 @@
 #include "Freelancer.h"
 #include "ini_reader.h"
 
-#define RAINBOW_CYCLE_SECONDS 2.0
-#define MAX_RAINBOW_COLORS 32
+#include <vector>
 
-DWORD rainbowColors[MAX_RAINBOW_COLORS];
+#define RAINBOW_CYCLE_SECONDS 2.0
+
+std::vector<DWORD> rainbowColors;
 int rainbowColorCount = 0;
 
 RainbowState rainbowState;
@@ -35,19 +36,21 @@ static DWORD HsvToRgba(float hue, float saturation, float value)
 
 static DWORD ColorFromHue(float hue)
 {
-    if (rainbowColorCount == 0)
+    if (rainbowColors.empty())
         return HsvToRgba(hue, 1.0f, 1.0f);
 
-    float position = hue * (float) rainbowColorCount;
+    int colorCount = (int) rainbowColors.size();
+
+    float position = hue * (float) colorCount;
     int index = (int) position;
 
-    if (index >= rainbowColorCount)
-        index = rainbowColorCount - 1;
+    if (index >= colorCount)
+        index = colorCount - 1;
 
     float blend = position - (float) index;
 
     DWORD colorA = rainbowColors[index];
-    DWORD colorB = rainbowColors[(index + 1) % rainbowColorCount];
+    DWORD colorB = rainbowColors[(index + 1) % colorCount];
 
     DWORD r = (DWORD) (((colorA & 0xFF) * (1.0f - blend) + (colorB & 0xFF) * blend) + 0.5f);
     DWORD g = (DWORD) ((((colorA >> 8) & 0xFF) * (1.0f - blend) + ((colorB >> 8) & 0xFF) * blend) + 0.5f);
@@ -69,7 +72,7 @@ void ParseRainbowColors(LPCSTR iniPath)
 
         while (ini.read_value())
         {
-            if (!colorsHeader || !ini.is_value("color") || rainbowColorCount >= MAX_RAINBOW_COLORS)
+            if (!colorsHeader || !ini.is_value("color"))
                 continue;
 
             int r = ini.get_value_int(0);
@@ -80,7 +83,7 @@ void ParseRainbowColors(LPCSTR iniPath)
             if (g < 0) g = 0; else if (g > 255) g = 255;
             if (b < 0) b = 0; else if (b > 255) b = 255;
 
-            rainbowColors[rainbowColorCount++] = 0xFF000000 | (DWORD) r | ((DWORD) g << 8) | ((DWORD) b << 16);
+            rainbowColors.push_back(0xFF000000 | (DWORD) r | ((DWORD) g << 8) | ((DWORD) b << 16));
         }
     }
 

@@ -12,6 +12,7 @@ FILETYPE        VFT_DLL
         {
             VALUE "FileDescription",  "VersionText"
             VALUE "FileVersion",      "1.0"
+            VALUE "LegalCopyright",   "Copyright 2026 BC46"
             VALUE "ProductName",      "Freelancer"
             VALUE "ProductVersion",   "1, 0, 0, 0"
         }

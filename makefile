@@ -3,7 +3,7 @@
 PLUGIN_NAME = VersionText
 COMMON_LIB = Common.lib
 
-CPP_FLAGS = /c /O2 /nologo /W3 /WX /LD /MD
+CPP_FLAGS = /c /O2 /nologo /W3 /WX /GX /LD /MD
 LD_FLAGS = /DLL /FILEALIGN:512 /NOLOGO
 LIB_FLAGS = /NOLOGO /MACHINE:IX86
 

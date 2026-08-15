@@ -2,12 +2,9 @@
 #include "Freelancer.h"
 #include "ini_reader.h"
 
-#include <stdlib.h>
+#include <vector>
 
-#define MAX_SOUNDS 32
-
-SoundEntry sounds[MAX_SOUNDS];
-int soundCount = 0;
+std::vector<SoundEntry> sounds;
 int nextSoundIndex = 0;
 bool randomSounds = true;
 
@@ -32,22 +29,24 @@ void ParseSounds(LPCSTR iniPath)
                 continue;
             }
 
-            if (!soundsHeader || soundCount >= MAX_SOUNDS)
+            if (!soundsHeader)
                 continue;
 
             if (ini.is_value("sound"))
             {
-                sounds[soundCount].id = CreateID(ini.get_value_string());
-                sounds[soundCount].utfSoundId = 0;
-                ++soundCount;
+                SoundEntry entry;
+                entry.id = CreateID(ini.get_value_string());
+                entry.utfSoundId = 0;
+                sounds.push_back(entry);
             }
             else if (ini.is_value("utf_sound"))
             {
                 // A utf_sound value consists of the UTF nickname followed by the
                 // nickname of the sound within that UTF.
-                sounds[soundCount].id = CreateID(ini.get_value_string(0));
-                sounds[soundCount].utfSoundId = CreateID(ini.get_value_string(1));
-                ++soundCount;
+                SoundEntry entry;
+                entry.id = CreateID(ini.get_value_string(0));
+                entry.utfSoundId = CreateID(ini.get_value_string(1));
+                sounds.push_back(entry);
             }
         }
     }
@@ -57,12 +56,14 @@ void ParseSounds(LPCSTR iniPath)
 
 void PlaySoundEffect()
 {
-    if (soundCount == 0)
+    if (sounds.empty())
         return;
+
+    int soundCount = (int) sounds.size();
 
     int index = randomSounds ? (rand() % soundCount) : nextSoundIndex;
 
-    LPVOID sound = 0;
+    LPVOID sound = NULL;
 
     if (sounds[index].utfSoundId)
     {
@@ -79,5 +80,5 @@ void PlaySoundEffect()
         nextSoundIndex = (nextSoundIndex + 1) % soundCount;
 
     if (sound)
-        PlaySound(sound, 0, 0);
+        PlaySound(sound, NULL, NULL);
 }

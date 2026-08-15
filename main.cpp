@@ -14,28 +14,29 @@ bool (VersionTextControl::*OnClick_Original)(const ClickEventInfo& cei);
 
 VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlType, PVOID parent, PVOID iniReader)
 {
-    VersionTextControl* result = (VersionTextControl*) CreateUiControl(name, controlType, parent, iniReader);
+    VersionTextControl* versionText = (VersionTextControl*) CreateUiControl(name, controlType, parent, iniReader);
 
-    if (result)
+    if (versionText)
     {
-        memcpy(versionVftable, result->vftable, sizeof(versionVftable));
-        result->vftable = versionVftable;
+        memcpy(versionVftable, versionText->vftable, sizeof(versionVftable));
+        versionText->vftable = versionVftable;
 
         Destruct_Original = HookCustomVfTable(versionVftable, 0x0, &VersionTextControl::Destruct_Hook);
         OnFrameUpdate_Original = HookCustomVfTable(versionVftable, 0x34, &VersionTextControl::OnFrameUpdate_Hook);
         OnClick_Original = HookCustomVfTable(versionVftable, 0x4C, &VersionTextControl::OnClick_Hook);
 
-        result->clickable = true; // allow the OnClick (0x4C) function to be called
-        result->hoverEffect = false; // disable the yellow pulse effect when hovering the mouse over the text
+        versionText->clickable = true; // allow the OnClick (0x4C) function to be called
+        versionText->hoverEffect = false; // disable the yellow pulse effect when hovering the mouse over the text
     }
 
-    return result;
+    return versionText;
 }
 
 void Init()
 {
-    ParseRainbowColors("VersionText.ini");
-    ParseSounds("VersionText.ini");
+    LPCSTR iniPath = "VersionText.ini";
+    ParseRainbowColors(iniPath);
+    ParseSounds(iniPath);
 
     #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
     #define CREATE_SERVER_LIST_VERSION_TEXT_CONTROL_ADDR 0x56DD57
@@ -97,7 +98,8 @@ bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
             ToggleRainbow(color, rainbowColor);
             color = rainbowColor;
         }
-        else if (IsCtrlPressed())
+
+        if (IsCtrlPressed())
         {
             PlaySoundEffect();
         }

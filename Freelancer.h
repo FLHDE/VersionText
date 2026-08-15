@@ -11,11 +11,11 @@ double GetDeltaTime();
 
 struct VoiceUtf
 {
-    virtual void func_00();
-    virtual void func_04();
-    virtual void func_08();
-    virtual void func_0C();
-    virtual void func_10();
+    virtual void Vftable_x00();
+    virtual void Vftable_x04();
+    virtual void Vftable_x08();
+    virtual void Vftable_x0C();
+    virtual void Vftable_x10();
     virtual LPVOID CreateSound(UINT id);
 };
 
