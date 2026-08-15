@@ -3,7 +3,7 @@
 #include "utils.h"
 #include "version_text.h"
 #include "Freelancer.h"
-#include "rainbow.h"
+#include "color_cycle.h"
 #include "sounds.h"
 
 DWORD versionVftable[45];
@@ -35,7 +35,7 @@ VersionTextControl* CreateVersionTextControl_Hook(LPCSTR name, LPCSTR controlTyp
 void Init()
 {
     LPCSTR iniPath = "VersionText.ini";
-    ParseRainbowColors(iniPath);
+    ParseCycleColors(iniPath);
     ParseSounds(iniPath);
 
     #define CREATE_MAIN_MENU_VERSION_TEXT_CONTROL_ADDR 0x57482E
@@ -74,7 +74,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
 
 VersionTextControl *VersionTextControl::Destruct_Hook(BYTE flag)
 {
-    ClearRainbow();
+    ClearColorCycle();
 
     return (this->*Destruct_Original)(flag);
 }
@@ -83,9 +83,9 @@ void VersionTextControl::OnFrameUpdate_Hook()
 {
     (this->*OnFrameUpdate_Original)();
 
-    DWORD rainbowColor;
-    if (UpdateRainbow(rainbowColor))
-        color = rainbowColor;
+    DWORD cycleColor;
+    if (UpdateColorCycle(cycleColor))
+        color = cycleColor;
 }
 
 bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
@@ -94,9 +94,9 @@ bool VersionTextControl::OnClick_Hook(const ClickEventInfo &cei)
     {
         if (IsShiftPressed())
         {
-            DWORD rainbowColor;
-            ToggleRainbow(color, rainbowColor);
-            color = rainbowColor;
+            DWORD cycleColor;
+            ToggleColorCycle(color, cycleColor);
+            color = cycleColor;
         }
 
         if (IsCtrlPressed())

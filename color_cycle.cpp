@@ -1,15 +1,14 @@
-#include "rainbow.h"
+#include "color_cycle.h"
 #include "Freelancer.h"
 #include "ini_reader.h"
 
 #include <vector>
 
-#define RAINBOW_CYCLE_SECONDS 2.0
+#define COLOR_CYCLE_SECONDS 2.0
 
-std::vector<DWORD> rainbowColors;
-int rainbowColorCount = 0;
+std::vector<DWORD> cycleColors;
 
-RainbowState rainbowState;
+ColorCycleState colorCycleState;
 
 // The main menu buttons share the version text's color cycle. Their objects are
 // statically allocated by the game, so these pointers stay valid regardless of
@@ -82,10 +81,10 @@ static DWORD HsvToRgba(float hue, float saturation, float value)
 
 static DWORD ColorFromHue(float hue)
 {
-    if (rainbowColors.empty())
+    if (cycleColors.empty())
         return HsvToRgba(hue, 1.0f, 1.0f);
 
-    int colorCount = (int) rainbowColors.size();
+    int colorCount = (int) cycleColors.size();
 
     float position = hue * (float) colorCount;
     int index = (int) position;
@@ -95,8 +94,8 @@ static DWORD ColorFromHue(float hue)
 
     float blend = position - (float) index;
 
-    DWORD colorA = rainbowColors[index];
-    DWORD colorB = rainbowColors[(index + 1) % colorCount];
+    DWORD colorA = cycleColors[index];
+    DWORD colorB = cycleColors[(index + 1) % colorCount];
 
     DWORD r = (DWORD) (((colorA & 0xFF) * (1.0f - blend) + (colorB & 0xFF) * blend) + 0.5f);
     DWORD g = (DWORD) ((((colorA >> 8) & 0xFF) * (1.0f - blend) + ((colorB >> 8) & 0xFF) * blend) + 0.5f);
@@ -105,7 +104,7 @@ static DWORD ColorFromHue(float hue)
     return 0xFF000000 | r | (g << 8) | (b << 16);
 }
 
-void ParseRainbowColors(LPCSTR iniPath)
+void ParseCycleColors(LPCSTR iniPath)
 {
     INI_Reader ini;
 
@@ -129,52 +128,52 @@ void ParseRainbowColors(LPCSTR iniPath)
             if (g < 0) g = 0; else if (g > 255) g = 255;
             if (b < 0) b = 0; else if (b > 255) b = 255;
 
-            rainbowColors.push_back(0xFF000000 | (DWORD) r | ((DWORD) g << 8) | ((DWORD) b << 16));
+            cycleColors.push_back(0xFF000000 | (DWORD) r | ((DWORD) g << 8) | ((DWORD) b << 16));
         }
     }
 
     ini.close();
 }
 
-bool UpdateRainbow(DWORD& color)
+bool UpdateColorCycle(DWORD& color)
 {
-    if (!rainbowState.active)
+    if (!colorCycleState.active)
         return false;
 
-    rainbowState.hue += (float) (GetDeltaTime() / RAINBOW_CYCLE_SECONDS);
+    colorCycleState.hue += (float) (GetDeltaTime() / COLOR_CYCLE_SECONDS);
 
-    while (rainbowState.hue >= 1.0f)
-        rainbowState.hue -= 1.0f;
+    while (colorCycleState.hue >= 1.0f)
+        colorCycleState.hue -= 1.0f;
 
-    color = ColorFromHue(rainbowState.hue);
+    color = ColorFromHue(colorCycleState.hue);
     PaintButtons(color);
     return true;
 }
 
-void ToggleRainbow(DWORD currentColor, DWORD& color)
+void ToggleColorCycle(DWORD currentColor, DWORD& color)
 {
-    if (rainbowState.active)
+    if (colorCycleState.active)
     {
-        // Deactivate the rainbow effect and restore the original color.
-        rainbowState.active = false;
-        color = rainbowState.originalColor;
+        // Deactivate the effect and restore the original color.
+        colorCycleState.active = false;
+        color = colorCycleState.originalColor;
         RestoreButtonColors();
     }
     else
     {
-        // Activate the rainbow effect, starting at the first configured color.
+        // Activate the effect, starting at the first configured color.
         CaptureButtonColors();
-        rainbowState.originalColor = currentColor;
-        rainbowState.hue = 0.0f;
-        rainbowState.active = true;
-        color = ColorFromHue(rainbowState.hue);
+        colorCycleState.originalColor = currentColor;
+        colorCycleState.hue = 0.0f;
+        colorCycleState.active = true;
+        color = ColorFromHue(colorCycleState.hue);
         PaintButtons(color);
     }
 }
 
-void ClearRainbow()
+void ClearColorCycle()
 {
-    rainbowState.active = false;
-    rainbowState.hue = 0.0f;
+    colorCycleState.active = false;
+    colorCycleState.hue = 0.0f;
     RestoreButtonColors();
 }
