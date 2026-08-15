@@ -26,12 +26,17 @@ static MainMenuButton* const mainMenuButtons[] =
 
 DWORD mainMenuButtonColors[MAIN_MENU_BUTTON_COUNT];
 bool mainMenuButtonColorsCaptured = false;
+DWORD serverListButtonColor = 0;
 
 static void PaintButtons(DWORD color)
 {
     UINT i;
     for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
         mainMenuButtons[i]->textColor = color;
+
+    // The server list buttons share a single RGB global. Its fourth byte is
+    // not a color channel, so leave it unchanged.
+    SERVER_LIST_BUTTON_COLOR_RGB = (SERVER_LIST_BUTTON_COLOR_RGB & 0xFF000000) | (color & 0x00FFFFFF);
 }
 
 static void CaptureButtonColors()
@@ -40,6 +45,7 @@ static void CaptureButtonColors()
     for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
         mainMenuButtonColors[i] = mainMenuButtons[i]->textColor;
 
+    serverListButtonColor = SERVER_LIST_BUTTON_COLOR_RGB;
     mainMenuButtonColorsCaptured = true;
 }
 
@@ -53,6 +59,7 @@ static void RestoreButtonColors()
     for (i = 0; i < MAIN_MENU_BUTTON_COUNT; ++i)
         mainMenuButtons[i]->textColor = mainMenuButtonColors[i];
 
+    SERVER_LIST_BUTTON_COLOR_RGB = serverListButtonColor;
     mainMenuButtonColorsCaptured = false;
 }
 

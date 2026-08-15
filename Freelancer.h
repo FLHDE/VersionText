@@ -34,3 +34,5 @@ struct MainMenuButton
 #define MULTIPLAYER_BUTTON ((MainMenuButton*) 0x67B9E4)
 #define OPTIONS_BUTTON ((MainMenuButton*) 0x67BAD4)
 #define EXIT_BUTTON ((MainMenuButton*) 0x67BBC4)
+
+#define SERVER_LIST_BUTTON_COLOR_RGB (*(PDWORD) 0x67DBAD)
