@@ -4,7 +4,7 @@
 #include <windows.h>
 
 // A configured sound effect. utfSoundId is 0 for standalone sounds; otherwise
-// id is the UTF nickname id and utfSoundId the nickname id of the sound within
+// utfSoundId is the UTF nickname id and id the nickname id of the sound within
 // that UTF.
 struct SoundEntry
 {

@@ -34,18 +34,20 @@ void ParseSounds(LPCSTR iniPath)
 
             if (ini.is_value("sound"))
             {
+                UINT soundId = CreateID(ini.get_value_string(0));
+
                 SoundEntry entry;
-                entry.id = CreateID(ini.get_value_string());
+                entry.id = soundId;
                 entry.utfSoundId = 0;
-                sounds.push_back(entry);
-            }
-            else if (ini.is_value("utf_sound"))
-            {
-                // A utf_sound value consists of the UTF nickname followed by the
-                // nickname of the sound within that UTF.
-                SoundEntry entry;
-                entry.id = CreateID(ini.get_value_string(0));
-                entry.utfSoundId = CreateID(ini.get_value_string(1));
+
+                // An optional second parameter turns the entry into a UTF sound:
+                // "sound = sound_name, utf_name"
+                if (ini.get_num_parameters() >= 2)
+                {
+                    entry.id = CreateID(ini.get_value_string(1));
+                    entry.utfSoundId = soundId;
+                }
+
                 sounds.push_back(entry);
             }
         }

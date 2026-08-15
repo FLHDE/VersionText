@@ -7,9 +7,7 @@
 
 IMPORT UINT CreateID(LPCSTR str);
 
-// Imported from Freelancer's Common.dll. Mirrors the INI_Reader class as
-// declared in the FLSharp project (include/Common.h), trimmed to the members
-// this plugin uses.
+// Imported from Freelancer's Common.dll.
 class IMPORT INI_Reader
 {
 public:
@@ -24,6 +22,7 @@ public:
     LPCSTR get_value_string(UINT index = 0);
     bool get_value_bool(UINT index = 0);
     int get_value_int(UINT index = 0);
+    UINT get_num_parameters() const;
     void close();
 
 private:
