@@ -4,7 +4,7 @@
 
 #include <vector>
 
-#define COLOR_CYCLE_SECONDS 2.0
+#define COLOR_CYCLE_SECONDS 4.0
 
 std::vector<DWORD> cycleColors;
 
