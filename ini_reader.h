@@ -21,6 +21,7 @@ public:
     bool is_value(LPCSTR name);
     LPCSTR get_value_string(UINT index = 0);
     bool get_value_bool(UINT index = 0);
+    float get_value_float(UINT index = 0);
     int get_value_int(UINT index = 0);
     UINT get_num_parameters() const;
     void close();

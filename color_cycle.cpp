@@ -4,8 +4,11 @@
 
 #include <vector>
 
-#define COLOR_CYCLE_SECONDS 4.0
+#define DEFAULT_COLOR_CYCLE_SECONDS 4.0
+#define MIN_COLOR_CYCLE_SECONDS 0.1
 #define MAX_CYCLE_STEP_SECONDS 0.5
+
+double colorCycleSeconds = DEFAULT_COLOR_CYCLE_SECONDS;
 
 std::vector<DWORD> cycleColors;
 
@@ -121,10 +124,27 @@ void ParseCycleColors(LPCSTR iniPath)
 
     while (ini.read_header())
     {
+        bool optionsHeader = ini.is_header("Options");
         bool colorsHeader = ini.is_header("Colors");
 
         while (ini.read_value())
         {
+            if (optionsHeader)
+            {
+                if (ini.is_value("color_cycle_seconds"))
+                {
+                    double value = ini.get_value_float(0);
+
+                    // Guard against zero or negative cycle times.
+                    if (value < MIN_COLOR_CYCLE_SECONDS)
+                        value = DEFAULT_COLOR_CYCLE_SECONDS;
+
+                    colorCycleSeconds = value;
+                }
+
+                continue;
+            }
+
             if (!colorsHeader || !ini.is_value("color"))
                 continue;
 
@@ -157,7 +177,7 @@ bool UpdateColorCycle(DWORD& color)
     else if (deltaTime > MAX_CYCLE_STEP_SECONDS)
         deltaTime = MAX_CYCLE_STEP_SECONDS;
 
-    colorCycleState.hue += (float) (deltaTime / COLOR_CYCLE_SECONDS);
+    colorCycleState.hue += (float) (deltaTime / colorCycleSeconds);
 
     while (colorCycleState.hue >= 1.0f)
         colorCycleState.hue -= 1.0f;
