@@ -2,6 +2,7 @@
 #include "Freelancer.h"
 #include "ini_reader.h"
 
+#include <stdlib.h>
 #include <vector>
 
 std::vector<SoundEntry> sounds;

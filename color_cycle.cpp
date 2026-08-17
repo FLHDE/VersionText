@@ -5,6 +5,7 @@
 #include <vector>
 
 #define COLOR_CYCLE_SECONDS 4.0
+#define MAX_CYCLE_STEP_SECONDS 0.5
 
 std::vector<DWORD> cycleColors;
 
@@ -147,7 +148,16 @@ bool UpdateColorCycle(DWORD& color)
     if (!colorCycleState.active)
         return false;
 
-    colorCycleState.hue += (float) (GetDeltaTime() / COLOR_CYCLE_SECONDS);
+    // Clamp the frame time so a long stall (e.g. a loading pause) doesn't jump
+    // the cycle, and guard against a negative delta pushing hue backwards.
+    double deltaTime = GetDeltaTime();
+
+    if (deltaTime < 0.0)
+        deltaTime = 0.0;
+    else if (deltaTime > MAX_CYCLE_STEP_SECONDS)
+        deltaTime = MAX_CYCLE_STEP_SECONDS;
+
+    colorCycleState.hue += (float) (deltaTime / COLOR_CYCLE_SECONDS);
 
     while (colorCycleState.hue >= 1.0f)
         colorCycleState.hue -= 1.0f;
