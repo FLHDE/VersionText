@@ -50,15 +50,19 @@ void Init()
     // There exists a Freelancer.exe patch that fixes the clickable area and it works for the main menu version text as well.
     // The HD Edition has it applied. However, the fix doesn't work for the version text in the server list menu.
     // Just in case other mods don't have these patches applied, we apply both here dynamically.
+
+    // 0.03 is actually a bit too large for the version text, but since the main menu buttons use the same value
+    // and it's a bit inconvenient to use a different value for the main menu version text, I just left it at 0.03.
+    // Additionally, I didn't want to make the server menu version text smaller to keep the height consistent with the main menu version text.
     #define MAIN_VER_TEXT_SCALING_VALUE_LD_ADDR 0x5745D9
     #define MAIN_VER_TEXT_SCALING_VALUE_ST_ADDR 0x5745E6
-    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4);
-    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4);
+    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4); // nop
+    PatchMem(MAIN_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4); // fld [<float_0.03>]
 
     #define SRV_VER_TEXT_SCALING_VALUE_LD_ADDR 0x56DD8D
     #define SRV_VER_TEXT_SCALING_VALUE_ST_ADDR 0x56DD97
-    PatchMem(SRV_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4);
-    PatchMem(SRV_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4);
+    PatchMem(SRV_VER_TEXT_SCALING_VALUE_LD_ADDR, "\x0F\x1F\x40\x00", 4); // nop
+    PatchMem(SRV_VER_TEXT_SCALING_VALUE_ST_ADDR, "\xD9\x05\x7C\x20", 4); // fld [<float_0.03>]
 }
 
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
