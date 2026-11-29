@@ -8,6 +8,11 @@
 std::vector<SoundEntry> sounds;
 int nextSoundIndex = 0;
 bool randomSounds = true;
+bool shuffleSounds = false;
+
+// Indices of the sounds that haven't been played yet in the current shuffle round.
+std::vector<int> shuffleBag;
+int lastShuffledIndex = -1;
 
 void ParseSounds(LPCSTR iniPath)
 {
@@ -27,6 +32,8 @@ void ParseSounds(LPCSTR iniPath)
             {
                 if (ini.is_value("random_sounds"))
                     randomSounds = ini.get_value_bool();
+                else if (ini.is_value("shuffle_sounds"))
+                    shuffleSounds = ini.get_value_bool();
                 continue;
             }
 
@@ -57,6 +64,42 @@ void ParseSounds(LPCSTR iniPath)
     ini.close();
 }
 
+// Picks the next sound from a shuffled bag so that every sound is played once
+// before any sound repeats, and no sound plays twice in a row between rounds.
+static int NextShuffledIndex(int soundCount)
+{
+    if (shuffleBag.empty())
+    {
+        int i;
+
+        for (i = 0; i < soundCount; ++i)
+            shuffleBag.push_back(i);
+
+        // Fisher-Yates shuffle.
+        for (i = soundCount - 1; i > 0; --i)
+        {
+            int j = rand() % (i + 1);
+            int temp = shuffleBag[i];
+            shuffleBag[i] = shuffleBag[j];
+            shuffleBag[j] = temp;
+        }
+
+        // Sounds are taken from the back. Prevent the new round from starting
+        // with the sound that ended the previous round.
+        if (soundCount > 1 && shuffleBag.back() == lastShuffledIndex)
+        {
+            int temp = shuffleBag.back();
+            shuffleBag.back() = shuffleBag.front();
+            shuffleBag.front() = temp;
+        }
+    }
+
+    int index = shuffleBag.back();
+    shuffleBag.pop_back();
+    lastShuffledIndex = index;
+    return index;
+}
+
 void PlaySoundEffect()
 {
     if (sounds.empty())
@@ -64,7 +107,13 @@ void PlaySoundEffect()
 
     int soundCount = (int) sounds.size();
 
-    int index = randomSounds ? (rand() % soundCount) : nextSoundIndex;
+    int index;
+    if (!randomSounds)
+        index = nextSoundIndex;
+    else if (shuffleSounds)
+        index = NextShuffledIndex(soundCount);
+    else
+        index = rand() % soundCount;
 
     LPVOID sound = NULL;
 
